@@ -1,36 +1,113 @@
-<div class="shrinking-spacer" style="height: clamp(15vh, 20vw, 33vh);"></div>
+---
+import Wordmark from './Wordmark.astro';
+
+interface Props {
+  startSize?: number;
+  endSize?: number;
+  startHeight?: string;
+  endHeight?: string;
+  rule?: boolean;
+  foldOnScroll?: boolean;
+}
+
+const {
+  startSize = 8,
+  endSize = 2,
+  startHeight = 'clamp(15vh, 20vw, 33vh)',
+  endHeight = '8vh',
+  rule = false,
+  foldOnScroll = false,
+} = Astro.props;
+---
+
+<div class="shrinking-spacer" style={`--start-height: ${startHeight}`}></div>
 <header
   id="shrinking-header"
-  style="position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: center; height: clamp(15vh, 20vw, 33vh); background-color: var(--color-bg); transition: background-color 0.2s; overflow: hidden;"
+  class:list={['masthead', { 'has-rule': rule }]}
+  style={`--start-height: ${startHeight}; --end-height: ${endHeight}; --start-size: ${startSize}rem`}
+  data-start-size={startSize}
+  data-end-size={endSize}
+  data-fold={foldOnScroll ? '' : undefined}
 >
-  <a
-    id="shrinking-link"
-    href="/"
-    style="font-family: var(--font-title); font-weight: 600; font-style: italic; font-size: clamp(2.5rem, 10vw, 8rem); color: var(--color-text); text-decoration: none; white-space: nowrap; transition: color 0.2s;"
-  >
-    unstructured
-  </a>
+  <div class="masthead-column">
+    <Wordmark id="shrinking-link" size="masthead" foldable={foldOnScroll} />
+  </div>
 </header>
+
+<style>
+  .shrinking-spacer {
+    height: var(--start-height);
+  }
+
+  .masthead {
+    --wordmark-fit: calc((100vw - 6.5rem) / 7);
+    height: calc(var(--start-height) - var(--condensed, 0) * (var(--start-height) - var(--end-height)));
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    min-height: var(--end-height);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-bg);
+    transition: background-color 0.2s;
+    overflow: hidden;
+  }
+
+  .masthead.has-rule::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: var(--color-border);
+    opacity: var(--condensed, 0);
+  }
+
+  .masthead-column {
+    width: 100%;
+    max-width: 42rem;
+    padding: 0 1.5rem;
+  }
+
+  .masthead :global(.wordmark) {
+    font-size: min(var(--start-size), var(--wordmark-fit));
+  }
+
+  @media (min-width: 60rem) {
+    .masthead :global(.wordmark) {
+      margin-left: calc(-1 * min(var(--prefix-width), (100vw - 42rem) / 2));
+    }
+  }
+</style>
 
 <script>
   const header = document.getElementById('shrinking-header');
   const link = document.getElementById('shrinking-link');
-  let rafId = 0;
+  let frameId = 0;
 
-  const startH = header ? header.getBoundingClientRect().height : window.innerHeight * 0.33;
-  const minH = window.innerHeight * 0.08;
+  const startSize = Number(header?.dataset.startSize ?? 8);
+  const endSize = Number(header?.dataset.endSize ?? 2);
+  const foldOnScroll = header?.dataset.fold !== undefined;
 
   function handleScroll() {
-    cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(() => {
-      const scrollY = window.scrollY;
+    cancelAnimationFrame(frameId);
+    frameId = requestAnimationFrame(() => {
       const threshold = window.innerHeight * 0.25;
-      const p = Math.min(scrollY / threshold, 1);
-      if (header) header.style.height = `${startH - p * (startH - minH)}px`;
-      if (link) link.style.fontSize = `clamp(2rem, ${8 - p * 6}rem, min(${8 - p * 6}rem, 10vw))`;
+      const progress = Math.min(window.scrollY / threshold, 1);
+      const sizeRem = startSize - progress * (startSize - endSize);
+      header?.style.setProperty('--condensed', String(progress));
+      if (link) {
+        link.style.fontSize = `min(${sizeRem}rem, var(--wordmark-fit))`;
+        if (foldOnScroll) link.classList.toggle('is-folded', progress >= 1);
+      }
     });
   }
 
   window.addEventListener('scroll', handleScroll, { passive: true });
+  window.addEventListener('resize', handleScroll, { passive: true });
   handleScroll();
 </script>

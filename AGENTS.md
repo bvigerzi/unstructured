@@ -21,17 +21,20 @@
 ├── public/                  # Static assets: favicons, robots.txt, .well-known/tdmrep.json
 ├── scripts/                 # generate-favicons.sh (Inkscape + ImageMagick)
 ├── src/
+│   ├── assets/
+│   │   └── fonts/               # Self-hosted variable woff2: Bodoni Moda, Martian Mono, each with its OFL licence (<name>-OFL.txt)
 │   ├── components/
 │   │   ├── Nav.astro            # Footer navigation
 │   │   ├── PostImage.astro      # Responsive renderer for Markdown images in posts
 │   │   ├── PostList.astro       # Blog listing (sorted by date desc)
-│   │   ├── ShrinkingTitle.astro # Scroll-responsive header
-│   │   └── ThemeToggle.astro    # Light/dark toggle (inline script, no framework JS)
+│   │   ├── ShrinkingTitle.astro # Fixed header that shrinks on scroll (home: large; posts/pages: smaller, folds to {un})
+│   │   ├── ThemeToggle.astro    # Light/dark toggle (inline script, no framework JS)
+│   │   └── Wordmark.astro       # {un}structured wordmark: decode animation + block cursor; optional fold to {un}
 │   ├── content/                 # GITIGNORED — pulled from external repo
 │   │   └── posts/               # MDX blog posts, one folder per post (<slug>/<slug>.mdx + images/)
 │   ├── layouts/
 │   │   ├── BaseLayout.astro     # Root layout: meta, fonts, theme script, nav
-│   │   ├── PageLayout.astro     # Wraps BaseLayout: site title + page title (auxiliary pages)
+│   │   ├── PageLayout.astro     # Wraps BaseLayout: shrinking header + page title (auxiliary pages)
 │   │   └── PostLayout.astro     # Wraps PageLayout, adds dates and tags for posts
 │   ├── pages/
 │   │   ├── index.astro          # Home — post listing
@@ -118,7 +121,7 @@ BaseLayout.astro
 └── Nav.astro (footer)
 
 PageLayout.astro (extends BaseLayout) — static, undated auxiliary pages (e.g. /about)
-├── Site title link, page title (h1)
+├── ShrinkingTitle (smaller start, folds to {un} once condensed), page title (h1)
 ├── <slot name="meta" /> (optional, used by PostLayout)
 └── <slot /> (page content)
 
@@ -131,7 +134,7 @@ PostLayout.astro (extends PageLayout)
 
 All styles are in `src/styles/global.css`. No CSS frameworks, preprocessors, or CSS-in-JS.
 
-- **Fonts:** Playfair Display (titles, serif, italic 600) · DM Sans (body, sans-serif, 300). Configured in `astro.config.ts` via Astro's Fonts API (`fonts`, Google provider): files are downloaded at build time, served from `/_astro/fonts/`, and preloaded by `<Font />` in BaseLayout, with metric-matched fallbacks generated automatically. Don't link to fonts.googleapis.com (it adds an HTML → CSS → font request chain). To add a weight/style, edit `weights`/`styles` in the config.
+- **Fonts:** Bodoni Moda (titles and headings, serif, upright 600, `'opsz' 11`) · Martian Mono (the wordmark's `{un}` and block-cursor letter, weight 500, `font-stretch: 87.5%`) · DM Sans (body, sans-serif, 300). Configured in `astro.config.ts` via Astro's Fonts API (`fonts`): Bodoni Moda and Martian Mono use the local provider with variable files in `src/assets/fonts/` (the Google provider can't request their `opsz`/`wdth` axes); DM Sans uses the Google provider and is downloaded at build time. All are served from `/_astro/fonts/` and preloaded by `<Font />` in BaseLayout, with metric-matched fallbacks generated automatically. Don't link to fonts.googleapis.com (it adds an HTML → CSS → font request chain). Keep heading `opsz` pinned near 11: the font's automatic optical sizing picks the display cut at large sizes, whose hairlines are too thin. To add a DM Sans weight, edit `weights` in the config; the local fonts already cover their full weight ranges.
 - **Layout:** max-width `42rem` for prose content
 - **Responsive type:** `clamp()` for fluid font sizes
 - **Transitions:** smooth color/background transitions for theme switching
@@ -141,7 +144,8 @@ All styles are in `src/styles/global.css`. No CSS frameworks, preprocessors, or 
 
 ```css
 /* Defined by <Font /> from astro.config.ts, not global.css */
---font-title  /* Playfair Display, Georgia, serif */
+--font-title  /* Bodoni Moda, Didot, Georgia, serif */
+--font-mono   /* Martian Mono, ui-monospace, monospace */
 --font-body   /* DM Sans, system-ui, sans-serif */
 
 /* Light (default) */
@@ -222,6 +226,8 @@ GitHub Actions workflow (`.github/workflows/build.yml`):
 Refresh section 1 of `public/robots.txt` from upstream ai.robots.txt — see [docs/no-ai-scraping.md](./docs/no-ai-scraping.md#refreshing-the-list). Don't add `Content-Usage` back to robots.txt (it fails Lighthouse's robots.txt audit); it lives only in the Bunny edge rule in `infra/cdn/main.tf`.
 
 ### Regenerating favicons
+
+`public/favicon.svg` is `{u}` in Martian Mono (weight 500, width 87.5%, −0.06em tracking, matching the wordmark's `{un}`), converted to outlines so it doesn't depend on an installed font.
 
 1. Edit `public/favicon.svg`
 2. Run `bash scripts/generate-favicons.sh` (requires Inkscape + ImageMagick)

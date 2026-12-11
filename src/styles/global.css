@@ -9,7 +9,7 @@
 
 /* Custom properties */
 :root {
-  /* --font-title and --font-body are defined by <Font /> (astro.config.ts) */
+  /* --font-title, --font-body and --font-mono are defined by <Font /> (astro.config.ts) */
   --color-bg: #fff;
   --color-text: #000;
   --color-muted: #666;
@@ -24,6 +24,10 @@
 }
 
 /* Base */
+html {
+  scroll-padding-top: 6rem;
+}
+
 body {
   font-family: var(--font-body);
   font-weight: 300;
@@ -34,6 +38,7 @@ body {
   transition: color 0.2s, background-color 0.2s;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-synthesis-style: none;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -43,8 +48,9 @@ body {
 h1, h2, h3, h4 {
   font-family: var(--font-title);
   font-weight: 600;
-  font-style: italic;
-  line-height: 1.2;
+  font-variation-settings: 'opsz' 11;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 
 a {
@@ -94,7 +100,6 @@ img {
   padding-left: 1em;
   margin-bottom: 1.5em;
   color: var(--color-muted);
-  font-style: italic;
 }
 
 .prose code {
@@ -134,7 +139,6 @@ img {
 .prose .post-image figcaption {
   margin-top: 0.6em;
   font-size: 0.875rem;
-  font-style: italic;
   line-height: 1.5;
   color: var(--color-muted);
   text-align: center;

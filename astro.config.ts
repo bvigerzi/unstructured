@@ -8,17 +8,26 @@ import rehypeUnwrapImages from 'rehype-unwrap-images';
 export default defineConfig({
   site: 'https://unstructured.fyi',
   integrations: [react(), embeds(), mdx()],
-  // Fonts are downloaded at build time and served from this origin, so the
-  // browser fetches the woff2 files directly (preloaded) instead of going
-  // HTML -> fonts.googleapis.com CSS -> fonts.gstatic.com.
   fonts: [
     {
-      provider: fontProviders.google(),
-      name: 'Playfair Display',
+      provider: fontProviders.local(),
+      name: 'Bodoni Moda',
       cssVariable: '--font-title',
-      weights: [600],
-      styles: ['italic'],
-      fallbacks: ['Georgia', 'serif'],
+      fallbacks: ['Didot', 'Georgia', 'serif'],
+      options: {
+        variants: [{ src: ['./src/assets/fonts/bodoni-moda.woff2'], weight: '400 900', style: 'normal' }],
+      },
+    },
+    {
+      provider: fontProviders.local(),
+      name: 'Martian Mono',
+      cssVariable: '--font-mono',
+      fallbacks: ['ui-monospace', 'monospace'],
+      options: {
+        variants: [
+          { src: ['./src/assets/fonts/martian-mono.woff2'], weight: '100 800', stretch: '75% 112.5%', style: 'normal' },
+        ],
+      },
     },
     {
       provider: fontProviders.google(),

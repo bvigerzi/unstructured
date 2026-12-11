@@ -29,3 +29,6 @@ infra/**/*.tfstate.backup
 *.tfvars
 *.tfplan
 infra/**/tfplan
+
+# Playwright MCP output
+.playwright-mcp/
