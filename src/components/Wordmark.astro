@@ -1,0 +1,361 @@
+---
+interface Props {
+  size?: 'masthead' | 'compact';
+  id?: string;
+  decode?: 'load' | 'hover' | 'none';
+  foldable?: boolean;
+  folded?: boolean;
+}
+
+const { size = 'masthead', id, foldable = false, folded = false } = Astro.props;
+const decode = Astro.props.decode ?? (size === 'masthead' ? 'load' : 'none');
+const prefix = '{un}';
+const letters = [...'structured'];
+const restingRawIndex = 3;
+---
+
+<a
+  id={id}
+  href="/"
+  class:list={['wordmark', `wordmark-${size}`, { 'is-foldable': foldable, 'is-folded': folded }]}
+  aria-label="unstructured"
+  data-decode={decode === 'none' ? undefined : decode}
+>
+  <span class="wordmark-prefix" aria-hidden="true">{prefix}</span><span class="wordmark-root" aria-hidden="true">{
+    letters.map((letter, index) => (
+      <span class:list={['glyph', { 'is-raw': index === restingRawIndex }]} data-final={letter}>{letter}</span>
+    ))
+  }<span class="cursor"></span></span>{foldable && <span class="prompt" aria-hidden="true">&nbsp;</span>}
+</a>
+
+<style>
+  .wordmark {
+    --mono-scale: 0.767;
+    --mono-weight: 500;
+    --mono-advance: 0.65;
+    --prefix-tracking: -0.06;
+    --prefix-width: calc(4 * (var(--mono-advance) + var(--prefix-tracking)) * var(--mono-scale) * 1em);
+    --glide-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+    position: relative;
+    display: inline-block;
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-variation-settings: 'opsz' 11;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+
+  .wordmark:hover {
+    text-decoration: none;
+  }
+
+  .wordmark:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 0.12em;
+  }
+
+  .wordmark-prefix,
+  .glyph.is-raw,
+  .glyph.is-pending,
+  .glyph.is-scrambling {
+    font-family: var(--font-mono);
+    font-weight: var(--mono-weight);
+    font-stretch: 87.5%;
+    font-size: calc(var(--mono-scale) * 1em);
+    letter-spacing: 0;
+  }
+
+  .wordmark-prefix {
+    letter-spacing: calc(var(--prefix-tracking) * 1em);
+  }
+
+  .glyph {
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    text-align: center;
+  }
+
+  .glyph.is-raw {
+    padding-inline: 0.06em;
+    margin-inline: 0.03em;
+  }
+
+  .wordmark:not(.has-cursor) .glyph.is-raw {
+    background-color: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .wordmark-root {
+    position: relative;
+  }
+
+  .cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    background-color: #fff;
+    mix-blend-mode: difference;
+    pointer-events: none;
+    opacity: 0;
+    transition-property: left, width, opacity;
+    transition-timing-function: var(--glide-easing);
+  }
+
+  .glyph.is-settling {
+    transition-property: width, margin;
+    transition-timing-function: var(--glide-easing);
+  }
+
+  .has-cursor .cursor {
+    opacity: 1;
+  }
+
+  .is-foldable {
+    --fold-duration: 420ms;
+    --prompt-width: calc(var(--mono-advance) * 1em + 0.12em);
+    --prompt-gap: 0.06em;
+  }
+
+  .is-foldable .wordmark-root {
+    display: inline-block;
+    vertical-align: top;
+    overflow: hidden;
+    padding-block: 0.2em;
+    margin-block: -0.2em;
+    max-width: calc(var(--root-width, 4.62em) + 0.6em);
+    transition: max-width var(--fold-duration) var(--glide-easing);
+  }
+
+  .prompt {
+    display: inline-block;
+    box-sizing: border-box;
+    width: var(--prompt-width);
+    margin-left: var(--prompt-gap);
+    margin-right: calc(-1 * (var(--prompt-width) + var(--prompt-gap)));
+    font-family: var(--font-mono);
+    font-weight: var(--mono-weight);
+    font-stretch: 87.5%;
+    font-size: calc(var(--mono-scale) * 1em);
+    letter-spacing: 0;
+    background-color: var(--color-text);
+    opacity: 0;
+    transition-property: margin-right, opacity, background-color;
+    transition-duration: var(--fold-duration), calc(var(--fold-duration) / 2), 0.2s;
+    transition-timing-function: var(--glide-easing);
+  }
+
+  .is-folded:not(:hover, :focus-visible, :global(.masthead:hover) *) .wordmark-root {
+    max-width: 0;
+  }
+
+  .is-folded:not(:hover, :focus-visible, :global(.masthead:hover) *) .prompt {
+    margin-right: 0;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .is-foldable .wordmark-root,
+    .prompt {
+      transition-duration: 0s;
+    }
+  }
+</style>
+
+<script>
+  const scrambleCharacters = '01{}[]<>/#%&*+=?;:abcdef';
+  const frameInterval = 45;
+  const stagger = 55;
+  const settleDelay = 140;
+  const sweepDuration = 50;
+  const returnDuration = 460;
+
+  interface CursorBox {
+    left: number;
+    width: number;
+    top: number;
+    height: number;
+  }
+
+  function randomCharacter() {
+    return scrambleCharacters[Math.floor(Math.random() * scrambleCharacters.length)];
+  }
+
+  function placeMarker(glyphs: HTMLElement[], markerIndex: number) {
+    glyphs.forEach((glyph, index) => glyph.classList.toggle('is-raw', index === markerIndex));
+  }
+
+  function resetGlyphs(glyphs: HTMLElement[]) {
+    glyphs.forEach((glyph) => {
+      glyph.style.removeProperty('width');
+      glyph.style.removeProperty('margin-inline');
+      glyph.style.removeProperty('transition-duration');
+      glyph.classList.remove('is-scrambling', 'is-settling', 'is-pending');
+      glyph.textContent = glyph.dataset.final ?? '';
+    });
+  }
+
+  function rootFrame(wordmark: HTMLElement) {
+    const root = wordmark.querySelector<HTMLElement>('.wordmark-root');
+    if (!root) return { rect: new DOMRect(), size: 16 };
+    return { rect: root.getBoundingClientRect(), size: parseFloat(getComputedStyle(root).fontSize) };
+  }
+
+  function boxOf(wordmark: HTMLElement, glyph: HTMLElement, vertical: Pick<CursorBox, 'top' | 'height'>): CursorBox {
+    const { rect, size } = rootFrame(wordmark);
+    const glyphRect = glyph.getBoundingClientRect();
+    return { left: (glyphRect.left - rect.left) / size, width: glyphRect.width / size, ...vertical };
+  }
+
+  function verticalOf(wordmark: HTMLElement, monoGlyph: HTMLElement) {
+    const { rect, size } = rootFrame(wordmark);
+    const glyphRect = monoGlyph.getBoundingClientRect();
+    return { top: (glyphRect.top - rect.top) / size, height: glyphRect.height / size };
+  }
+
+  function moveCursor(wordmark: HTMLElement, box: CursorBox, duration: number) {
+    const cursor = wordmark.querySelector<HTMLElement>('.cursor');
+    if (!cursor) return;
+    cursor.style.transitionDuration = `${duration}ms`;
+    cursor.style.left = `${box.left}em`;
+    cursor.style.width = `${box.width}em`;
+    cursor.style.top = `${box.top}em`;
+    cursor.style.height = `${box.height}em`;
+    wordmark.classList.add('has-cursor');
+  }
+
+  function emSizeOf(element: HTMLElement) {
+    return parseFloat(getComputedStyle(element).fontSize);
+  }
+
+  function returnToRest(wordmark: HTMLElement, glyphs: HTMLElement[], restingIndex: number, restingBox: CursorBox, restingWidth: number, restingMargin: number) {
+    const restingGlyph = glyphs[restingIndex];
+    restingGlyph.style.width = `${restingGlyph.getBoundingClientRect().width / emSizeOf(restingGlyph)}em`;
+    restingGlyph.style.marginInline = '0em';
+    getComputedStyle(restingGlyph).width;
+    restingGlyph.style.transitionDuration = `${returnDuration}ms`;
+    restingGlyph.classList.add('is-settling');
+    getComputedStyle(restingGlyph).width;
+    restingGlyph.style.width = `${restingWidth}em`;
+    restingGlyph.style.marginInline = `${restingMargin}em`;
+    moveCursor(wordmark, restingBox, returnDuration);
+
+    window.setTimeout(() => {
+      placeMarker(glyphs, restingIndex);
+      resetGlyphs(glyphs);
+      moveCursor(wordmark, restingBox, 0);
+      wordmark.dataset.decoding = 'false';
+    }, returnDuration);
+  }
+
+  function decode(wordmark: HTMLElement) {
+    if (wordmark.dataset.decoding === 'true') return;
+    const glyphs = Array.from(wordmark.querySelectorAll<HTMLElement>('.glyph'));
+    const restingIndex = Math.floor(Math.random() * glyphs.length);
+    resetGlyphs(glyphs);
+
+    placeMarker(glyphs, restingIndex);
+    const restingGlyph = glyphs[restingIndex];
+    const vertical = verticalOf(wordmark, restingGlyph);
+    const restingBox = boxOf(wordmark, restingGlyph, vertical);
+    const restingEmSize = emSizeOf(restingGlyph);
+    const restingWidth = restingGlyph.getBoundingClientRect().width / restingEmSize;
+    const restingMargin = parseFloat(getComputedStyle(restingGlyph).marginLeft) / restingEmSize;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      moveCursor(wordmark, restingBox, 0);
+      return;
+    }
+
+    wordmark.dataset.decoding = 'true';
+    placeMarker(glyphs, -1);
+    const wordmarkSize = parseFloat(getComputedStyle(wordmark).fontSize);
+    const monoSize = wordmarkSize * parseFloat(getComputedStyle(wordmark).getPropertyValue('--mono-scale'));
+    const sweepWidths = glyphs.map((glyph) => glyph.getBoundingClientRect().width);
+    glyphs.forEach((glyph, index) => {
+      glyph.style.width = `${sweepWidths[index] / monoSize}em`;
+      glyph.classList.add('is-scrambling');
+    });
+    moveCursor(wordmark, boxOf(wordmark, glyphs[0], vertical), 0);
+
+    const startTime = performance.now();
+    let lastFrame = 0;
+
+    function step(now: number) {
+      const elapsed = now - startTime;
+      const refresh = now - lastFrame >= frameInterval;
+      let frontier = -1;
+      glyphs.forEach((glyph, index) => {
+        if (elapsed >= 120 + index * stagger) {
+          if (glyph.classList.contains('is-scrambling')) {
+            glyph.classList.remove('is-scrambling');
+            glyph.textContent = glyph.dataset.final ?? '';
+            if (index === restingIndex) {
+              glyph.classList.add('is-pending');
+              glyph.style.width = `${sweepWidths[index] / monoSize}em`;
+            }
+          }
+        } else {
+          if (frontier === -1) frontier = index;
+          if (refresh) glyph.textContent = randomCharacter();
+        }
+      });
+      if (refresh) lastFrame = now;
+
+      if (frontier !== -1) {
+        moveCursor(wordmark, boxOf(wordmark, glyphs[frontier], vertical), sweepDuration);
+        requestAnimationFrame(step);
+        return;
+      }
+
+      glyphs.forEach((glyph, index) => {
+        if (index !== restingIndex) glyph.style.removeProperty('width');
+      });
+      moveCursor(wordmark, boxOf(wordmark, glyphs[glyphs.length - 1], vertical), sweepDuration);
+      window.setTimeout(() => returnToRest(wordmark, glyphs, restingIndex, restingBox, restingWidth, restingMargin), settleDelay);
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  function snapCursor(wordmark: HTMLElement) {
+    if (wordmark.dataset.decoding === 'true') return;
+    const restingGlyph = wordmark.querySelector<HTMLElement>('.glyph.is-raw');
+    if (restingGlyph) moveCursor(wordmark, boxOf(wordmark, restingGlyph, verticalOf(wordmark, restingGlyph)), 0);
+  }
+
+  function measureRoot(wordmark: HTMLElement) {
+    const root = wordmark.querySelector<HTMLElement>('.wordmark-root');
+    if (!root) return;
+    const glyphs = Array.from(wordmark.querySelectorAll<HTMLElement>('.glyph'));
+    const markedIndex = glyphs.findIndex((glyph) => glyph.classList.contains('is-raw'));
+    const { size } = rootFrame(wordmark);
+    let widestRoot = 0;
+    for (let index = 0; index < glyphs.length; index++) {
+      placeMarker(glyphs, index);
+      widestRoot = Math.max(widestRoot, root.scrollWidth);
+    }
+    placeMarker(glyphs, markedIndex);
+    wordmark.style.setProperty('--root-width', `${widestRoot / size}em`);
+  }
+
+  const canHover = window.matchMedia('(hover: hover)');
+
+  document.fonts.ready.then(() => {
+    document.querySelectorAll<HTMLElement>('.wordmark.is-foldable').forEach(measureRoot);
+    document.querySelectorAll<HTMLElement>('.wordmark').forEach((wordmark) => {
+      snapCursor(wordmark);
+      new ResizeObserver(() => snapCursor(wordmark)).observe(wordmark);
+    });
+    document.querySelectorAll<HTMLElement>('.wordmark[data-decode]').forEach((wordmark) => {
+      if (wordmark.dataset.decode === 'load') decode(wordmark);
+      if (canHover.matches) wordmark.addEventListener('mouseenter', () => decode(wordmark));
+    });
+  });
+</script>

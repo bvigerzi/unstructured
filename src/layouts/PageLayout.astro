@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import ShrinkingTitle from '../components/ShrinkingTitle.astro';
 
 interface Props {
   title: string;
@@ -10,36 +11,17 @@ const { title, description } = Astro.props;
 ---
 
 <BaseLayout title={`${title} — unstructured`} description={description}>
-  <header class="page-header">
-    <a href="/" class="site-title">unstructured</a>
-  </header>
-  <main class="prose">
+  <ShrinkingTitle slot="header" startSize={5.5} endSize={2.25} startHeight="clamp(8rem, 18vw + 3rem, 14rem)" endHeight="5rem" rule foldOnScroll />
+  <div class="prose">
     <h1>{title}</h1>
     <slot name="meta" />
     <article>
       <slot />
     </article>
-  </main>
+  </div>
 </BaseLayout>
 
 <style>
-  .page-header {
-    padding: 1.5rem;
-  }
-
-  .site-title {
-    font-family: var(--font-title);
-    font-weight: 600;
-    font-style: italic;
-    font-size: 1.25rem;
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .site-title:hover {
-    text-decoration: underline;
-  }
-
   h1 {
     font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem);
     margin-bottom: 0.25rem;

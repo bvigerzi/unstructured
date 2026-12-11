@@ -8,6 +8,6 @@ const posts = (await getCollection('posts')).filter((post) => !post.data.draft);
 ---
 
 <BaseLayout>
-  <ShrinkingTitle />
+  <ShrinkingTitle slot="header" />
   <PostList posts={posts} />
 </BaseLayout>

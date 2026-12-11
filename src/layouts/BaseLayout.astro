@@ -28,6 +28,7 @@ const { title = 'unstructured', description = 'A minimalistic blog' } = Astro.pr
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <Font cssVariable="--font-title" preload />
     <Font cssVariable="--font-body" preload />
+    <Font cssVariable="--font-mono" preload />
     <script is:inline>
       (function () {
         const saved = localStorage.getItem('theme');
@@ -38,6 +39,7 @@ const { title = 'unstructured', description = 'A minimalistic blog' } = Astro.pr
   </head>
   <body>
     <ThemeToggle />
+    <slot name="header" />
     <main><slot /></main>
     <Nav />
   </body>
