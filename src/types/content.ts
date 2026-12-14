@@ -4,6 +4,7 @@ export interface PostFrontmatter {
   pubDate: Date;
   updatedDate?: Date;
   draft?: boolean;
+  archived?: boolean;
   tags?: string[];
 }
 

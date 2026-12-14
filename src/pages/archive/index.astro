@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ShrinkingTitle from '../../components/ShrinkingTitle.astro';
+import PostList from '../../components/PostList.astro';
+import { getVisiblePosts } from '../../lib/posts';
+
+const posts = await getVisiblePosts('archive');
+---
+
+<BaseLayout title="from the archives — unstructured">
+  <ShrinkingTitle slot="header" />
+  <div class="archive-intro">
+    <h1 class="archive-heading">from the archives</h1>
+  </div>
+  <PostList posts={posts} basePath="/archive" />
+</BaseLayout>
+
+<style>
+  .archive-intro {
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 0;
+  }
+
+  .archive-heading {
+    font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+  }
+</style>

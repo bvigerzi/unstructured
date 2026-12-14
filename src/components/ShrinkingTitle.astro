@@ -13,7 +13,7 @@ interface Props {
 const {
   startSize = 8,
   endSize = 2,
-  startHeight = 'clamp(15vh, 20vw, 33vh)',
+  startHeight = 'clamp(6rem, 19vw, min(33vh, 18rem))',
   endHeight = '8vh',
   rule = false,
   foldOnScroll = false,
@@ -78,8 +78,28 @@ const {
   }
 
   @media (min-width: 60rem) {
-    .masthead :global(.wordmark) {
+    :global(html:not([data-archive-available])) .masthead :global(.wordmark) {
       margin-left: calc(-1 * min(var(--prefix-width), (100vw - 42rem) / 2));
+    }
+  }
+
+  @media (min-width: 62.5rem) {
+    :global(html[data-archive-available]) .masthead {
+      --wordmark-fit: calc((100vw - 9.5rem) / 7);
+    }
+
+    :global(html[data-archive-available]) .masthead :global(.wordmark) {
+      margin-left: max(calc(3rem - (100vw - 42rem) / 2), calc(-1 * var(--prefix-width)));
+    }
+  }
+
+  @media (max-width: 62.499rem) {
+    :global(html[data-archive-available]) .masthead {
+      --wordmark-fit: calc((100vw - max(0px, (100vw - 42rem) / 2) - 9.5rem) / 7);
+    }
+
+    :global(html[data-archive-available]) .masthead-column {
+      padding-left: 4.5rem;
     }
   }
 </style>

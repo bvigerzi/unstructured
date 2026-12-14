@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+import PostImage from '../../components/PostImage.astro';
+import { getVisiblePosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getVisiblePosts('archive');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<PostLayout
+  title={post.data.title}
+  description={post.data.description}
+  pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  tags={post.data.tags}
+>
+  <Content components={{ img: PostImage }} />
+</PostLayout>

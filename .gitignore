@@ -32,3 +32,8 @@ infra/**/tfplan
 
 # Playwright MCP output
 .playwright-mcp/
+
+# Playwright test output
+test-results/
+playwright-report/
+node_modules/.astro-tests/
