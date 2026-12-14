@@ -28,3 +28,7 @@ Run the automated checks with `yarn test`. Each requirement below has a Playwrig
 ## Layout
 
 - [x] 18. On the home page the first post title sits close under the wordmark: at most 72px on phones (375px, 412px), 80px on a portrait iPad Pro 13, and 112–120px on desktops.
+
+## Test isolation
+
+- [x] 19. Playwright tests only use simulated posts from `tests/fixtures/`, never the real content. A test build with `POSTS_DIR` unset or pointing outside `tests/fixtures/` fails, and CI runs the tests without checking out the content repo.

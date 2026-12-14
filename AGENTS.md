@@ -188,7 +188,7 @@ yarn preview   # Preview production build locally
 yarn test      # Playwright tests (tests/), against fixture posts in tests/fixtures/
 ```
 
-`yarn test` builds two fixture sites (`POSTS_DIR=./tests/fixtures/posts` on port 4322, `./tests/fixtures/posts-without-archive` on 4323) into `node_modules/.astro-tests/`, so it never touches `dist/` or the dev server's content. Requirements and their tests are listed in `REQUIREMENTS.md`. There is no linter; also run `yarn build` to verify changes. CI runs only the build.
+`yarn test` builds two fixture sites (`POSTS_DIR=./tests/fixtures/posts` on port 4322, `./tests/fixtures/posts-without-archive` on 4323) into `node_modules/.astro-tests/`, so it never touches `dist/` or the dev server's content. Tests must only use simulated posts: `playwright.config.ts` sets `POSTS_FIXTURES_ONLY`, and `astro.config.ts` then refuses any build whose `POSTS_DIR` is unset or outside `tests/fixtures/`. Add new fixture posts under `tests/fixtures/`, never copy real content. Requirements and their tests are listed in `REQUIREMENTS.md`. There is no linter; also run `yarn build` to verify changes.
 
 To regenerate the archive paper textures, run `node scripts/generate-paper-textures.mjs`.
 
@@ -197,8 +197,9 @@ To regenerate the archive paper textures, run `node scripts/generate-paper-textu
 GitHub Actions workflow (`.github/workflows/build.yml`):
 
 - **Triggers:** push to `main`, pull requests targeting `main`, manual `workflow_dispatch`
-- **PR checks:** the `build` job runs on every PR and must pass before merging (enforced via a required status check on `main`). PR runs build only — they never deploy. Superseded PR runs are cancelled
-- **Steps:**
+- **PR checks:** the `test` and `build` jobs run on every PR and must pass before merging (enforced via required status checks on `main`). PR runs never deploy. Superseded PR runs are cancelled
+- **`test` job:** checks out this repo only (never the content repo), installs Chromium and runs `yarn test` against the fixture posts with `POSTS_FIXTURES_ONLY` set. On failure it uploads the Playwright report and traces as an artifact
+- **`build` job** (runs only after `test` passes):
   1. Checkout this repo
   2. Checkout `bvigerzi/unstructured-content` (main branch, using `CONTENT_REPO_TOKEN` secret)
   3. Copy content into `src/content/posts/`

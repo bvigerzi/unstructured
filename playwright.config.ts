@@ -4,10 +4,13 @@ const fixtureServerUrl = 'http://localhost:4322';
 const noArchiveServerUrl = 'http://localhost:4323';
 const hiddenArchiveSpec = 'archive-hidden.spec.ts';
 
+process.env.POSTS_FIXTURES_ONLY = 'true';
+
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
-  reporter: 'list',
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: { trace: 'retain-on-failure' },
   webServer: [
     {
       command: 'yarn astro build && yarn astro preview --port 4322 --ignore-lock',
