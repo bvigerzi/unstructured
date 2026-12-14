@@ -24,9 +24,7 @@ const {
 <header
   id="shrinking-header"
   class:list={['masthead', { 'has-rule': rule }]}
-  style={`--start-height: ${startHeight}; --end-height: ${endHeight}; --start-size: ${startSize}rem`}
-  data-start-size={startSize}
-  data-end-size={endSize}
+  style={`--start-height: ${startHeight}; --end-height: ${endHeight}; --start-size: ${startSize}rem; --end-size: ${endSize}rem`}
   data-fold={foldOnScroll ? '' : undefined}
 >
   <div class="masthead-column">
@@ -73,8 +71,19 @@ const {
     padding: 0 1.5rem;
   }
 
+  .masthead {
+    --condensed-size: var(--end-size);
+  }
+
+  :global(html[data-archive-available]) .masthead {
+    --condensed-size: max(var(--end-size), var(--cabinet-size));
+  }
+
   .masthead :global(.wordmark) {
-    font-size: min(var(--start-size), var(--wordmark-fit));
+    font-size: min(
+      calc(var(--start-size) - var(--condensed, 0) * (var(--start-size) - var(--condensed-size))),
+      var(--wordmark-fit)
+    );
   }
 
   @media (min-width: 60rem) {
@@ -109,8 +118,6 @@ const {
   const link = document.getElementById('shrinking-link');
   let frameId = 0;
 
-  const startSize = Number(header?.dataset.startSize ?? 8);
-  const endSize = Number(header?.dataset.endSize ?? 2);
   const foldOnScroll = header?.dataset.fold !== undefined;
 
   function handleScroll() {
@@ -118,12 +125,8 @@ const {
     frameId = requestAnimationFrame(() => {
       const threshold = window.innerHeight * 0.25;
       const progress = Math.min(window.scrollY / threshold, 1);
-      const sizeRem = startSize - progress * (startSize - endSize);
       header?.style.setProperty('--condensed', String(progress));
-      if (link) {
-        link.style.fontSize = `min(${sizeRem}rem, var(--wordmark-fit))`;
-        if (foldOnScroll) link.classList.toggle('is-folded', progress >= 1);
-      }
+      if (link && foldOnScroll) link.classList.toggle('is-folded', progress >= 1);
     });
   }
 

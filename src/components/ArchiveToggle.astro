@@ -59,8 +59,8 @@ const label = view === 'archive' ? 'back to the present' : 'from the archives';
   .cabinet {
     display: block;
     flex: none;
-    width: 2rem;
-    height: 2rem;
+    width: var(--cabinet-size);
+    height: var(--cabinet-size);
     overflow: visible;
   }
 
@@ -161,11 +161,6 @@ const label = view === 'archive' ? 'back to the present' : 'from the archives';
     .archive-toggle {
       --label-size: 1.1rem;
       --label-open-width: 13rem;
-    }
-
-    .cabinet {
-      width: 2.5rem;
-      height: 2.5rem;
     }
   }
 
