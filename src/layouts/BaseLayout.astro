@@ -1,6 +1,9 @@
 ---
 import { Font } from 'astro:assets';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import ArchiveToggle from '../components/ArchiveToggle.astro';
+import PaperTexture from '../components/PaperTexture.astro';
+import { getVisiblePosts, isArchivePath, type PostView } from '../lib/posts';
 import Nav from '../components/Nav.astro';
 import '../styles/global.css';
 
@@ -10,10 +13,12 @@ interface Props {
 }
 
 const { title = 'unstructured', description = 'A minimalistic blog' } = Astro.props;
+const view: PostView = isArchivePath(Astro.url.pathname) ? 'archive' : 'present';
+const hasArchivedPosts = (await getVisiblePosts('archive')).length > 0;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-view={view} data-archive-available={hasArchivedPosts ? "" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -38,6 +43,8 @@ const { title = 'unstructured', description = 'A minimalistic blog' } = Astro.pr
     </script>
   </head>
   <body>
+    {view === 'archive' && <PaperTexture />}
+    {hasArchivedPosts && <ArchiveToggle view={view} />}
     <ThemeToggle />
     <slot name="header" />
     <main><slot /></main>

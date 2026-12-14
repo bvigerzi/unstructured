@@ -3,9 +3,10 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   posts: CollectionEntry<'posts'>[];
+  basePath?: '/posts' | '/archive';
 }
 
-const { posts } = Astro.props;
+const { posts, basePath = '/posts' } = Astro.props;
 
 const sorted = posts.sort(
   (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
@@ -15,7 +16,7 @@ const sorted = posts.sort(
 <section class="post-list">
   {sorted.map((post) => (
     <article class="post-entry">
-      <a href={`/posts/${post.id}`}>
+      <a href={`${basePath}/${post.id}`}>
         <h2>{post.data.title}</h2>
       </a>
       <time datetime={post.data.pubDate.toISOString()}>
@@ -47,6 +48,10 @@ const sorted = posts.sort(
   .post-entry {
     padding: 2rem 0;
     border-bottom: 1px solid var(--color-border);
+  }
+
+  .post-entry:first-child {
+    padding-top: 0;
   }
 
   .post-entry:last-child {

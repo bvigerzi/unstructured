@@ -23,6 +23,20 @@
   --color-border: #333;
 }
 
+[data-view='archive'] {
+  --color-bg: #e4e4e0;
+  --color-text: #1b1b1a;
+  --color-muted: #5c5c59;
+  --color-border: #c1c1bc;
+}
+
+[data-view='archive'][data-theme='dark'] {
+  --color-bg: #1b1b1a;
+  --color-text: #e4e2dc;
+  --color-muted: #9b9993;
+  --color-border: #353533;
+}
+
 /* Base */
 html {
   scroll-padding-top: 6rem;

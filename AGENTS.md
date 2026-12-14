@@ -18,13 +18,15 @@
 ├── .github/workflows/       # CI — build.yml
 ├── docs/
 │   └── no-ai-scraping.md    # How the no-AI crawler policy works
-├── public/                  # Static assets: favicons, robots.txt, .well-known/tdmrep.json
-├── scripts/                 # generate-favicons.sh (Inkscape + ImageMagick)
+├── public/                  # Static assets: favicons, robots.txt, .well-known/tdmrep.json, textures/ (archive paper WebPs)
+├── scripts/                 # generate-favicons.sh (Inkscape + ImageMagick), generate-paper-textures.mjs (Playwright + sharp)
 ├── src/
 │   ├── assets/
 │   │   └── fonts/               # Self-hosted variable woff2: Bodoni Moda, Martian Mono, each with its OFL licence (<name>-OFL.txt)
 │   ├── components/
+│   │   ├── ArchiveToggle.astro  # Filing-cabinet link, top-left: to /archive, or back to / inside the archive
 │   │   ├── Nav.astro            # Footer navigation
+│   │   ├── PaperTexture.astro   # Grain + crease layers for archive pages (static WebPs, pointer-events: none)
 │   │   ├── PostImage.astro      # Responsive renderer for Markdown images in posts
 │   │   ├── PostList.astro       # Blog listing (sorted by date desc)
 │   │   ├── ShrinkingTitle.astro # Fixed header that shrinks on scroll (home: large; posts/pages: smaller, folds to {un})
@@ -32,6 +34,8 @@
 │   │   └── Wordmark.astro       # {un}structured wordmark: decode animation + block cursor; optional fold to {un}
 │   ├── content/                 # GITIGNORED — pulled from external repo
 │   │   └── posts/               # MDX blog posts, one folder per post (<slug>/<slug>.mdx + images/)
+│   ├── lib/
+│   │   └── posts.ts             # getVisiblePosts('present' | 'archive'), isArchivePath()
 │   ├── layouts/
 │   │   ├── BaseLayout.astro     # Root layout: meta, fonts, theme script, nav
 │   │   ├── PageLayout.astro     # Wraps BaseLayout: shrinking header + page title (auxiliary pages)
@@ -39,7 +43,8 @@
 │   ├── pages/
 │   │   ├── index.astro          # Home — post listing
 │   │   ├── about.astro          # About page
-│   │   └── posts/[slug].astro   # Dynamic post routes
+│   │   ├── posts/[slug].astro   # Dynamic post routes
+│   │   └── archive/             # index.astro (archived post list) and [slug].astro (archived post routes)
 │   ├── styles/
 │   │   └── global.css           # All CSS: reset, variables, typography, theming
 │   └── types/
@@ -100,9 +105,14 @@ Defined in `src/content.config.ts` using Astro's Content Collections API with a 
 | `description` | `string`   | No       | —       |
 | `updatedDate` | `Date`     | No       | —       |
 | `draft`       | `boolean`  | No       | `false` |
+| `archived`    | `boolean`  | No       | `false` |
 | `tags`        | `string[]` | No       | `[]`    |
 
+The schema is strict: any other frontmatter field fails the build with `Unrecognized key`, so a typo can't be silently ignored. Add new fields to `src/content.config.ts` and `src/types/content.ts` before using them.
+
 Posts with `draft: true` are filtered out of public pages.
+
+Posts with `archived: true` are revived posts from an older blog. They leave the home page and `/posts/*`, and are listed at `/archive` and served at `/archive/{slug}` on grey newspaper paper. Always fetch posts through `getVisiblePosts()` in `src/lib/posts.ts`. When no non-draft post is archived, the cabinet link is hidden on every page and `/archive` builds empty and unlinked.
 
 ## Component Patterns
 
@@ -175,9 +185,12 @@ Theme is controlled by the `data-theme` attribute on `<html>`.
 yarn dev       # Start dev server
 yarn build     # Production build (static output to dist/)
 yarn preview   # Preview production build locally
+yarn test      # Playwright tests (tests/), against fixture posts in tests/fixtures/
 ```
 
-There is no test suite or linter configured. Use `yarn build` to verify changes.
+`yarn test` builds two fixture sites (`POSTS_DIR=./tests/fixtures/posts` on port 4322, `./tests/fixtures/posts-without-archive` on 4323) into `node_modules/.astro-tests/`, so it never touches `dist/` or the dev server's content. Requirements and their tests are listed in `REQUIREMENTS.md`. There is no linter; also run `yarn build` to verify changes. CI runs only the build.
+
+To regenerate the archive paper textures, run `node scripts/generate-paper-textures.mjs`.
 
 ## CI/CD
 

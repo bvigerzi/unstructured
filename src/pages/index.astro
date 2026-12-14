@@ -2,9 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShrinkingTitle from '../components/ShrinkingTitle.astro';
 import PostList from '../components/PostList.astro';
-import { getCollection } from 'astro:content';
+import { getVisiblePosts } from '../lib/posts';
 
-const posts = (await getCollection('posts')).filter((post) => !post.data.draft);
+const posts = await getVisiblePosts('present');
 ---
 
 <BaseLayout>

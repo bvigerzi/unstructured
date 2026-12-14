@@ -1,0 +1,35 @@
+<div class="paper-layer paper-grain" aria-hidden="true"></div>
+<div class="paper-layer paper-creases" aria-hidden="true"></div>
+
+<style>
+  .paper-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+  }
+
+  .paper-grain {
+    background-image: url('/textures/paper-grain.webp');
+    background-size: 220px 220px;
+    mix-blend-mode: overlay;
+    opacity: 0.28;
+  }
+
+  .paper-creases {
+    background-image: url('/textures/paper-creases-light.webp');
+    background-size: 900px 900px;
+    mix-blend-mode: multiply;
+    opacity: 0.5;
+  }
+
+  :global([data-theme='dark']) .paper-grain {
+    opacity: 0.24;
+  }
+
+  :global([data-theme='dark']) .paper-creases {
+    background-image: url('/textures/paper-creases-dark.webp');
+    mix-blend-mode: soft-light;
+    opacity: 0.7;
+  }
+</style>

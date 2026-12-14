@@ -18,6 +18,11 @@ chosen, so later changes don't undo decisions that were made on purpose.
 - On wide screens, "{un}" hangs in the left margin like a line-number
   gutter, so "structured" lines up with the content column. On narrow
   screens it sits inline.
+- When archived posts exist, the filing cabinet sits top-left. From
+  1000px (62.5rem) "{un}" hangs as far into the margin as the cabinet
+  allows, at the wordmark's usual size, so "structured" lands a little
+  right of the column until about 1280px, where it hangs fully again.
+  Below 1000px the whole wordmark sits to the right of the cabinet.
 - Post and about pages use the same fixed header, starting smaller.
   Once it has shrunk into a bar, "structured" folds away and leaves
   "{un}█". Hovering the bar or scrolling back to the top unfolds it.
