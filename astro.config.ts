@@ -5,10 +5,22 @@ import embeds from 'astro-embed/integration';
 import { unified } from '@astrojs/markdown-remark';
 import rehypeUnwrapImages from 'rehype-unwrap-images';
 import path from 'node:path';
+import { existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const projectDirectory = path.dirname(fileURLToPath(import.meta.url));
 const testPostsDirectory = process.env.POSTS_DIR;
+
+if (process.env.POSTS_FIXTURES_ONLY) {
+  const fixturesDirectory = realpathSync(path.join(projectDirectory, 'tests', 'fixtures'));
+  const resolvedPostsDirectory =
+    testPostsDirectory && existsSync(testPostsDirectory) ? realpathSync(path.resolve(testPostsDirectory)) : undefined;
+  if (!resolvedPostsDirectory?.startsWith(fixturesDirectory + path.sep)) {
+    throw new Error(
+      `Test builds may only use simulated posts from tests/fixtures/, but POSTS_DIR is ${testPostsDirectory ?? 'not set'}.`,
+    );
+  }
+}
 const testWorkspace = testPostsDirectory
   ? path.join(projectDirectory, 'node_modules', '.astro-tests', path.basename(testPostsDirectory))
   : undefined;
