@@ -32,3 +32,9 @@ Run the automated checks with `yarn test`. Each requirement below has a Playwrig
 ## Test isolation
 
 - [x] 19. Playwright tests only use simulated posts from `tests/fixtures/`, never the real content. A test build with `POSTS_DIR` unset or pointing outside `tests/fixtures/` fails, and CI runs the tests without checking out the content repo.
+
+## Wordmark
+
+- [x] 25. The "unstructured" wordmark is the same size on the home page as on post, archived-post and about pages, at every width, both at the top of the page and once the header has shrunk on scroll.
+- [x] 26. Once the header has shrunk on scroll, the wordmark (and the folded "{un}" on post pages) is at least as tall as the archive cabinet at every width from 375px up.
+- [x] 27. Once the header has shrunk on a post page, the folded "{un}" unfolds only while the pointer is over "{un}" or over the space the full word unfolds into. Crossing the rest of the header bar on the way to the cabinet or theme toggle leaves it folded.

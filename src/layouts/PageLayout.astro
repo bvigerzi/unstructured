@@ -11,7 +11,7 @@ const { title, description } = Astro.props;
 ---
 
 <BaseLayout title={`${title} — unstructured`} description={description}>
-  <ShrinkingTitle slot="header" startSize={5.5} endSize={2.25} startHeight="clamp(8rem, 18vw + 3rem, 14rem)" endHeight="5rem" rule foldOnScroll />
+  <ShrinkingTitle slot="header" startHeight="clamp(8rem, 18vw + 3rem, 15rem)" endHeight="5rem" rule foldOnScroll />
   <div class="prose">
     <h1>{title}</h1>
     <slot name="meta" />

@@ -14,6 +14,13 @@
   --color-text: #000;
   --color-muted: #666;
   --color-border: #e0e0e0;
+  --cabinet-size: 2rem;
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --cabinet-size: 2.5rem;
+  }
 }
 
 [data-theme='dark'] {
