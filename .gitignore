@@ -33,6 +33,9 @@ infra/**/tfplan
 # Playwright MCP output
 .playwright-mcp/
 
+# Superpowers brainstorming sessions
+.superpowers/
+
 # Playwright test output
 test-results/
 playwright-report/

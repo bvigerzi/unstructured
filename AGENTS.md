@@ -22,7 +22,7 @@
 ├── scripts/                 # generate-favicons.sh (Inkscape + ImageMagick), generate-paper-textures.mjs (Playwright + sharp)
 ├── src/
 │   ├── assets/
-│   │   └── fonts/               # Self-hosted variable woff2: Bodoni Moda, Martian Mono, each with its OFL licence (<name>-OFL.txt)
+│   │   └── fonts/               # Self-hosted variable woff2: Bodoni Moda, Martian Mono (wordmark), Martian Mono Code (code), each with its OFL licence (<name>-OFL.txt)
 │   ├── components/
 │   │   ├── ArchiveToggle.astro  # Filing-cabinet link, top-left: to /archive, or back to / inside the archive
 │   │   ├── Nav.astro            # Footer navigation
@@ -144,18 +144,20 @@ PostLayout.astro (extends PageLayout)
 
 All styles are in `src/styles/global.css`. No CSS frameworks, preprocessors, or CSS-in-JS.
 
-- **Fonts:** Bodoni Moda (titles and headings, serif, upright 600, `'opsz' 11`) · Martian Mono (the wordmark's `{un}` and block-cursor letter, weight 500, `font-stretch: 87.5%`) · DM Sans (body, sans-serif, 300). Configured in `astro.config.ts` via Astro's Fonts API (`fonts`): Bodoni Moda and Martian Mono use the local provider with variable files in `src/assets/fonts/` (the Google provider can't request their `opsz`/`wdth` axes); DM Sans uses the Google provider and is downloaded at build time. All are served from `/_astro/fonts/` and preloaded by `<Font />` in BaseLayout, with metric-matched fallbacks generated automatically. Don't link to fonts.googleapis.com (it adds an HTML → CSS → font request chain). Keep heading `opsz` pinned near 11: the font's automatic optical sizing picks the display cut at large sizes, whose hairlines are too thin. To add a DM Sans weight, edit `weights` in the config; the local fonts already cover their full weight ranges.
+- **Fonts:** Bodoni Moda (titles and headings, serif, upright 600, `'opsz' 11`) · Martian Mono (the wordmark's `{un}` and block-cursor letter, weight 500, `font-stretch: 87.5%`) · Martian Mono Code (code blocks and inline code) · DM Sans (body, sans-serif, 300). Configured in `astro.config.ts` via Astro's Fonts API (`fonts`): Bodoni Moda and both Martian Mono files use the local provider with variable files in `src/assets/fonts/` (the Google provider can't request their `opsz`/`wdth` axes); DM Sans uses the Google provider and is downloaded at build time. All are served from `/_astro/fonts/` and preloaded by `<Font />` in BaseLayout (except Martian Mono Code, which is only downloaded on pages with code), with metric-matched fallbacks generated automatically. Don't link to fonts.googleapis.com (it adds an HTML → CSS → font request chain). Keep heading `opsz` pinned near 11: the font's automatic optical sizing picks the display cut at large sizes, whose hairlines are too thin. To add a DM Sans weight, edit `weights` in the config; the local fonts already cover their full weight ranges.
+- **Two Martian Mono files:** `martian-mono.woff2` is v1.0 trimmed to the wordmark's characters; keep it, because v1.1 made `{}` wider and the wordmark and favicon were tuned on v1.0 braces. `martian-mono-code.woff2` is v1.1 (it has the coding ligatures) trimmed with `pyftsubset` to latin, punctuation, arrows, maths symbols, box drawing and ✓ ✗, keeping every OpenType feature (`--layout-features='*'`). Code blocks keep the default ligatures (`calt`); inline code turns them off with `font-variant-ligatures: none`.
 - **Layout:** max-width `42rem` for prose content
 - **Responsive type:** `clamp()` for fluid font sizes
 - **Transitions:** smooth color/background transitions for theme switching
-- **Code blocks:** background color, border-radius, `overflow-x: auto`
+- **Code blocks:** Shiki `github-dark`, Martian Mono Code with ligatures, border-radius, `overflow-x: auto`. Inline code uses the same font with ligatures off
 
 ### CSS Variables
 
 ```css
 /* Defined by <Font /> from astro.config.ts, not global.css */
 --font-title  /* Bodoni Moda, Didot, Georgia, serif */
---font-mono   /* Martian Mono, ui-monospace, monospace */
+--font-mono   /* Martian Mono, ui-monospace, monospace (wordmark only) */
+--font-code   /* Martian Mono Code, ui-monospace, monospace */
 --font-body   /* DM Sans, system-ui, sans-serif */
 
 /* Light (default) */

@@ -60,6 +60,17 @@ export default defineConfig({
       },
     },
     {
+      provider: fontProviders.local(),
+      name: 'Martian Mono Code',
+      cssVariable: '--font-code',
+      fallbacks: ['ui-monospace', 'monospace'],
+      options: {
+        variants: [
+          { src: [path.join(projectDirectory, 'src/assets/fonts/martian-mono-code.woff2')], weight: '100 800', stretch: '75% 112.5%', style: 'normal' },
+        ],
+      },
+    },
+    {
       provider: fontProviders.google(),
       name: 'DM Sans',
       cssVariable: '--font-body',

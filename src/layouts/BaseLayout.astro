@@ -34,6 +34,7 @@ const hasArchivedPosts = (await getVisiblePosts('archive')).length > 0;
     <Font cssVariable="--font-title" preload />
     <Font cssVariable="--font-body" preload />
     <Font cssVariable="--font-mono" preload />
+    <Font cssVariable="--font-code" />
     <script is:inline>
       (function () {
         const saved = localStorage.getItem('theme');
