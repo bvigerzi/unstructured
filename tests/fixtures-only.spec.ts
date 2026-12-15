@@ -30,13 +30,13 @@ test('test builds refuse posts from outside tests/fixtures', async ({}, testInfo
 test('served pages link only to fixture posts', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'one run is enough');
   const knownSlugs = fixturePostSlugs();
-  for (const pagePath of ['/', '/archive', '/about']) {
+  for (const pagePath of ['/', '/archives', '/about']) {
     await page.goto(pagePath);
     const postLinks = await page
-      .locator('a[href^="/posts/"], a[href^="/archive/"]')
+      .locator('a[href^="/posts/"], a[href^="/archives/"]')
       .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
     for (const postLink of postLinks) {
-      const slug = postLink.replace(/^\/(posts|archive)\//, '').replace(/\/$/, '');
+      const slug = postLink.replace(/^\/(posts|archives)\//, '').replace(/\/$/, '');
       expect(knownSlugs, `${pagePath} links to ${postLink}`).toContain(slug);
     }
   }

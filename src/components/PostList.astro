@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   posts: CollectionEntry<'posts'>[];
-  basePath?: '/posts' | '/archive';
+  basePath?: '/posts' | '/archives';
 }
 
 const { posts, basePath = '/posts' } = Astro.props;

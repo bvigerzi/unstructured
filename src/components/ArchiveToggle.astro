@@ -6,11 +6,12 @@ interface Props {
 }
 
 const { view } = Astro.props;
-const destination = view === 'archive' ? '/' : '/archive';
-const label = view === 'archive' ? 'back to the present' : 'from the archives';
+const destination = view === 'archive' ? '/' : '/archives';
+const accessibleLabel = view === 'archive' ? 'back to the present' : 'from the archives';
+const visibleLabel = `... ${accessibleLabel}`;
 ---
 
-<a class="archive-toggle" href={destination} aria-label={label} data-mode={view}>
+<a class="archive-toggle" href={destination} aria-label={accessibleLabel} data-mode={view}>
   <svg
     class="cabinet"
     viewBox="0 0 32 32"
@@ -30,7 +31,7 @@ const label = view === 'archive' ? 'back to the present' : 'from the archives';
       <path d="M14 9.75H18"></path>
     </g>
   </svg>
-  <span class="archive-label-clip" aria-hidden="true"><span class="archive-label">{label}</span></span>
+  <span class="archive-label-clip" aria-hidden="true"><span class="archive-label">{visibleLabel}</span></span>
 </a>
 
 <style>

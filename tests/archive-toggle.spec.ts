@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const cabinetPages = ['/', '/about', '/posts/current-fixture', '/archive', '/archive/archived-fixture-newer'];
+const cabinetPages = ['/', '/about', '/posts/current-fixture', '/archives', '/archives/archived-fixture-newer'];
 
 async function drawerIsOpen(page: Page): Promise<boolean> {
   return page.locator('.archive-toggle .drawer-top').evaluate((drawer) => getComputedStyle(drawer).transform !== 'none');
@@ -47,7 +47,7 @@ test('hover labels are never cut off', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'hover needs a mouse');
   for (const width of [1440, 1280, 1279]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/archive']) {
+    for (const path of ['/', '/archives']) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       await page.locator('.archive-toggle .cabinet').hover();
@@ -64,22 +64,22 @@ test('hover labels are never cut off', async ({ page }, testInfo) => {
 
 test('present mode leads to the archive', async ({ page }) => {
   await page.goto('/');
-  const cabinetLink = page.getByRole('link', { name: 'from the archives' });
-  await expect(cabinetLink).toHaveAttribute('href', '/archive');
+  const cabinetLink = page.getByRole('link', { name: 'from the archives', exact: true });
+  await expect(cabinetLink).toHaveAttribute('href', '/archives');
   await expect(cabinetLink).toHaveAttribute('data-mode', 'present');
 });
 
 test('archive mode leads home', async ({ page }) => {
-  for (const path of ['/archive', '/archive/archived-fixture-newer']) {
+  for (const path of ['/archives', '/archives/archived-fixture-newer']) {
     await page.goto(path);
-    const cabinetLink = page.getByRole('link', { name: 'back to the present' });
+    const cabinetLink = page.getByRole('link', { name: 'back to the present', exact: true });
     await expect(cabinetLink).toHaveAttribute('href', '/');
     await expect(cabinetLink).toHaveAttribute('data-mode', 'archive');
   }
 });
 
 test('trailing slash is archive mode', async ({ page }) => {
-  await page.goto('/archive/');
+  await page.goto('/archives/');
   await expect(page.locator('.archive-toggle')).toHaveAttribute('data-mode', 'archive');
 });
 
@@ -90,17 +90,17 @@ test('hover opens the drawer and reveals the label', async ({ page }, testInfo) 
   expect(await labelClipWidth(page)).toBeLessThanOrEqual(1);
   await page.locator('.archive-toggle .cabinet').hover();
   await expect.poll(() => drawerIsOpen(page)).toBe(true);
-  await expect(page.locator('.archive-toggle .archive-label')).toHaveText('from the archives');
+  await expect(page.locator('.archive-toggle .archive-label')).toHaveText('... from the archives');
   await expect(page.locator('.archive-toggle .archive-label')).toHaveCSS('opacity', '1');
 });
 
 test('archive cabinet rests open and closes on hover', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'hover needs a mouse');
-  await page.goto('/archive');
+  await page.goto('/archives');
   expect(await drawerIsOpen(page)).toBe(true);
   await page.locator('.archive-toggle .cabinet').hover();
   await expect.poll(() => drawerIsOpen(page)).toBe(false);
-  await expect(page.locator('.archive-toggle .archive-label')).toHaveText('back to the present');
+  await expect(page.locator('.archive-toggle .archive-label')).toHaveText('... back to the present');
   await expect(page.locator('.archive-toggle .archive-label')).toHaveCSS('opacity', '1');
 });
 
@@ -111,7 +111,7 @@ test('keyboard reaches and follows the cabinet', async ({ page }, testInfo) => {
   await expect(page.locator('.archive-toggle')).toBeFocused();
   await expect(page.locator('.archive-toggle .archive-label')).toHaveCSS('opacity', '1');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/archive$/);
+  await expect(page).toHaveURL(/\/archives$/);
 });
 
 test('touch screens show only the icon', async ({ page }, testInfo) => {
@@ -120,7 +120,7 @@ test('touch screens show only the icon', async ({ page }, testInfo) => {
   expect(await page.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(false);
   expect(await labelClipWidth(page)).toBeLessThanOrEqual(1);
   await page.locator('.archive-toggle .cabinet').tap();
-  await expect(page).toHaveURL(/\/archive$/);
+  await expect(page).toHaveURL(/\/archives$/);
 });
 
 test('reduced motion removes the animation', async ({ page }) => {
@@ -135,7 +135,7 @@ test('reduced motion removes the animation', async ({ page }) => {
 test('cabinet follows the theme colours', async ({ page }) => {
   for (const theme of ['light', 'dark']) {
     await page.addInitScript((savedTheme) => localStorage.setItem('theme', savedTheme), theme);
-    for (const path of ['/', '/archive']) {
+    for (const path of ['/', '/archives']) {
       await page.goto(path);
       const colours = await page.evaluate(() => {
         const cabinet = document.querySelector('.archive-toggle');

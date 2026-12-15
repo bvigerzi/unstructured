@@ -5,13 +5,13 @@ Run the automated checks with `yarn test`. Each requirement below has a Playwrig
 ## From the archives
 
 - [x] 1. A post with `archived: true` doesn't appear on the home page.
-- [x] 2. `/archive` lists archived, non-draft posts newest first, styled like the home list. Each entry links to `/archive/{slug}`.
-- [x] 3. An archived post renders at `/archive/{slug}`. `/posts/{slug}` returns 404 for it, and `/archive/{slug}` returns 404 for a current post.
+- [x] 2. `/archives` lists archived, non-draft posts newest first, styled like the home list. Each entry links to `/archives/{slug}`.
+- [x] 3. An archived post renders at `/archives/{slug}`. `/posts/{slug}` returns 404 for it, and `/archives/{slug}` returns 404 for a current post.
 - [x] 4. Drafts appear nowhere, archived or not.
 - [x] 5. The cabinet shows top-left on every page, lined up with the ● toggle.
-- [x] 6. Outside the archive, hovering or focusing the cabinet opens the drawer and slides out "from the archives". Clicking goes to `/archive`.
-- [x] 7. Inside the archive, the cabinet sits open. Hovering or focusing closes it and slides out "back to the present". Clicking goes to `/`.
-- [x] 8. On touch screens only the icon shows, a tap navigates, and the accessible name is always present.
+- [x] 6. Outside the archive, hovering or focusing the cabinet opens the drawer and slides out "... from the archives". Clicking goes to `/archives`.
+- [x] 7. Inside the archive, the cabinet sits open. Hovering or focusing closes it and slides out "... back to the present". Clicking goes to `/`.
+- [x] 8. On touch screens only the icon shows, a tap navigates, and the accessible name is always present. The accessible name leaves out the "..." shown in the hover label, so screen readers do not read it aloud.
 - [x] 9. With reduced motion, the states change without animating.
 - [x] 10. At rest, the cabinet never overlaps the wordmark at any width from 320px up, on the home, archive or post pages, at the top or after scrolling.
 - [x] 11. Light and dark themes both render the cabinet and label correctly.
@@ -19,7 +19,7 @@ Run the automated checks with `yarn test`. Each requirement below has a Playwrig
 - [x] 13. Archive pages use the grey paper colours, with grain and crease textures, in both themes. The home page, `/posts/*` and `/about` keep the original white and black paper and load no texture files.
 - [x] 14. The textures never block clicks or hover on anything beneath them, and they come from static image files, not filters generated in the browser.
 - [x] 15. On archive paper, body and muted text meet WCAG AA contrast (4.5:1) in both themes.
-- [x] 16. If the content has no archived (non-draft) posts at build time, the archive is hidden: no cabinet on any page. `/archive` still builds, with its heading and an empty list, but nothing links to it.
+- [x] 16. If the content has no archived (non-draft) posts at build time, the archive is hidden: no cabinet on any page. `/archives` still builds, with its heading and an empty list, but nothing links to it.
 
 ## Content schema
 

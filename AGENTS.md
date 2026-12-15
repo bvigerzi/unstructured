@@ -24,7 +24,7 @@
 │   ├── assets/
 │   │   └── fonts/               # Self-hosted variable woff2: Bodoni Moda, Martian Mono (wordmark), Martian Mono Code (code), each with its OFL licence (<name>-OFL.txt)
 │   ├── components/
-│   │   ├── ArchiveToggle.astro  # Filing-cabinet link, top-left: to /archive, or back to / inside the archive
+│   │   ├── ArchiveToggle.astro  # Filing-cabinet link, top-left: to /archives, or back to / inside the archive
 │   │   ├── Nav.astro            # Footer navigation
 │   │   ├── PaperTexture.astro   # Grain + crease layers for archive pages (static WebPs, pointer-events: none)
 │   │   ├── PostImage.astro      # Responsive renderer for Markdown images in posts
@@ -44,7 +44,7 @@
 │   │   ├── index.astro          # Home — post listing
 │   │   ├── about.astro          # About page
 │   │   ├── posts/[slug].astro   # Dynamic post routes
-│   │   └── archive/             # index.astro (archived post list) and [slug].astro (archived post routes)
+│   │   └── archives/            # index.astro (archived post list) and [slug].astro (archived post routes)
 │   ├── styles/
 │   │   └── global.css           # All CSS: reset, variables, typography, theming
 │   └── types/
@@ -112,7 +112,7 @@ The schema is strict: any other frontmatter field fails the build with `Unrecogn
 
 Posts with `draft: true` are filtered out of public pages.
 
-Posts with `archived: true` are revived posts from an older blog. They leave the home page and `/posts/*`, and are listed at `/archive` and served at `/archive/{slug}` on grey newspaper paper. Always fetch posts through `getVisiblePosts()` in `src/lib/posts.ts`. When no non-draft post is archived, the cabinet link is hidden on every page and `/archive` builds empty and unlinked.
+Posts with `archived: true` are revived posts from an older blog. They leave the home page and `/posts/*`, and are listed at `/archives` and served at `/archives/{slug}` on grey newspaper paper. Always fetch posts through `getVisiblePosts()` in `src/lib/posts.ts`. When no non-draft post is archived, the cabinet link is hidden on every page and `/archives` builds empty and unlinked.
 
 ## Component Patterns
 

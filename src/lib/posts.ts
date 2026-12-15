@@ -8,5 +8,5 @@ export async function getVisiblePosts(view: PostView): Promise<CollectionEntry<'
 }
 
 export function isArchivePath(pathname: string): boolean {
-  return pathname === '/archive' || pathname.startsWith('/archive/');
+  return pathname === '/archives' || pathname.startsWith('/archives/');
 }

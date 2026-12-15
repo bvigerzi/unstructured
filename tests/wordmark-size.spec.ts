@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 const screenWidths = [375, 412, 1032, 1440, 1920];
-const pagesWithPostLayout = ['/posts/current-fixture', '/archive/archived-fixture-newer', '/about'];
+const pagesWithPostLayout = ['/posts/current-fixture', '/archives/archived-fixture-newer', '/about'];
 
 async function wordmarkFontSize(page: Page) {
   return page.evaluate(() => {

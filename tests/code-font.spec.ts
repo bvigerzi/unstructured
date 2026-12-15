@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const codePost = '/posts/current-fixture';
-const pagesWithoutCode = ['/', '/about', '/archive/archived-fixture-newer'];
+const pagesWithoutCode = ['/', '/about', '/archives/archived-fixture-newer'];
 const fontsDirectory = path.join(import.meta.dirname, '..', 'src', 'assets', 'fonts');
 
 async function openWithFonts(page: Page, pagePath: string) {
