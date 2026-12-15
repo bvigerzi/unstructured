@@ -8,7 +8,7 @@ interface Rectangle {
 }
 
 const widths = [320, 375, 414, 600, 768, 820, 1024, 1032, 1100, 1199, 1200, 1280, 1440, 1920];
-const paths = ['/', '/archive', '/posts/current-fixture', '/archive/archived-fixture-newer'];
+const paths = ['/', '/archives', '/posts/current-fixture', '/archives/archived-fixture-newer'];
 
 function rectanglesIntersect(first: Rectangle, second: Rectangle): boolean {
   return (

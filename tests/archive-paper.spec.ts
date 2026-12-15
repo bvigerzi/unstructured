@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const archivePages = ['/archive', '/archive/archived-fixture-newer'];
+const archivePages = ['/archives', '/archives/archived-fixture-newer'];
 const presentPages = ['/', '/about', '/posts/current-fixture'];
 const textureFiles = ['paper-grain.webp', 'paper-creases-light.webp', 'paper-creases-dark.webp'];
 const paperColours = {
@@ -27,7 +27,7 @@ function contrastRatio(foreground: string, background: string): number {
 }
 
 test('archive view is set in server HTML', async ({ request }) => {
-  expect(await (await request.get('/archive')).text()).toContain('data-view="archive"');
+  expect(await (await request.get('/archives')).text()).toContain('data-view="archive"');
   expect(await (await request.get('/')).text()).not.toContain('data-view="archive"');
 });
 
@@ -52,7 +52,7 @@ test('archive pages use grey paper in both themes', async ({ page }) => {
 
 test('theme toggle switches archive paper', async ({ page }) => {
   await useTheme(page, 'light');
-  await page.goto('/archive');
+  await page.goto('/archives');
   await page.locator('.theme-toggle').click();
   await expect.poll(() => bodyBackground(page)).toBe(paperColours.archive.dark);
 });
@@ -74,7 +74,7 @@ test('main site keeps its paper and loads no textures', async ({ page }) => {
 });
 
 test('paper never blocks interaction', async ({ page }) => {
-  await page.goto('/archive');
+  await page.goto('/archives');
   const hits = await page.evaluate(() => {
     const centreOf = (element: Element) => {
       const box = element.getBoundingClientRect();
@@ -110,7 +110,7 @@ test('texture files are small static images', async ({ request }) => {
 test('archive text keeps AA contrast', async ({ page }) => {
   for (const theme of ['light', 'dark'] as const) {
     await useTheme(page, theme);
-    await page.goto('/archive');
+    await page.goto('/archives');
     const colours = await page.evaluate(() => {
       const mutedText = document.querySelector('.post-entry p');
       return {

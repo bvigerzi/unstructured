@@ -1,7 +1,7 @@
 import { test, expect, type Locator } from '@playwright/test';
 
-const postPages = ['/posts/current-fixture', '/archive/archived-fixture-newer'];
-const listPages = ['/', '/archive'];
+const postPages = ['/posts/current-fixture', '/archives/archived-fixture-newer'];
+const listPages = ['/', '/archives'];
 
 const underlineOf = (link: Locator) =>
   link.evaluate((element) => {

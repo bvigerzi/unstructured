@@ -6,8 +6,8 @@ interface Props {
 }
 
 const { view } = Astro.props;
-const destination = view === 'archive' ? '/' : '/archive';
-const label = view === 'archive' ? 'back to the present' : 'from the archives';
+const destination = view === 'archive' ? '/' : '/archives';
+const label = view === 'archive' ? '... back to the present' : '... from the archives';
 ---
 
 <a class="archive-toggle" href={destination} aria-label={label} data-mode={view}>
