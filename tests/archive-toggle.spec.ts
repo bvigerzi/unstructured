@@ -64,7 +64,7 @@ test('hover labels are never cut off', async ({ page }, testInfo) => {
 
 test('present mode leads to the archive', async ({ page }) => {
   await page.goto('/');
-  const cabinetLink = page.getByRole('link', { name: 'from the archives' });
+  const cabinetLink = page.getByRole('link', { name: 'from the archives', exact: true });
   await expect(cabinetLink).toHaveAttribute('href', '/archives');
   await expect(cabinetLink).toHaveAttribute('data-mode', 'present');
 });
@@ -72,7 +72,7 @@ test('present mode leads to the archive', async ({ page }) => {
 test('archive mode leads home', async ({ page }) => {
   for (const path of ['/archives', '/archives/archived-fixture-newer']) {
     await page.goto(path);
-    const cabinetLink = page.getByRole('link', { name: 'back to the present' });
+    const cabinetLink = page.getByRole('link', { name: 'back to the present', exact: true });
     await expect(cabinetLink).toHaveAttribute('href', '/');
     await expect(cabinetLink).toHaveAttribute('data-mode', 'archive');
   }
@@ -90,7 +90,7 @@ test('hover opens the drawer and reveals the label', async ({ page }, testInfo) 
   expect(await labelClipWidth(page)).toBeLessThanOrEqual(1);
   await page.locator('.archive-toggle .cabinet').hover();
   await expect.poll(() => drawerIsOpen(page)).toBe(true);
-  await expect(page.locator('.archive-toggle .archive-label')).toHaveText('from the archives');
+  await expect(page.locator('.archive-toggle .archive-label')).toHaveText('... from the archives');
   await expect(page.locator('.archive-toggle .archive-label')).toHaveCSS('opacity', '1');
 });
 
@@ -100,7 +100,7 @@ test('archive cabinet rests open and closes on hover', async ({ page }, testInfo
   expect(await drawerIsOpen(page)).toBe(true);
   await page.locator('.archive-toggle .cabinet').hover();
   await expect.poll(() => drawerIsOpen(page)).toBe(false);
-  await expect(page.locator('.archive-toggle .archive-label')).toHaveText('back to the present');
+  await expect(page.locator('.archive-toggle .archive-label')).toHaveText('... back to the present');
   await expect(page.locator('.archive-toggle .archive-label')).toHaveCSS('opacity', '1');
 });
 
