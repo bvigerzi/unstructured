@@ -45,6 +45,8 @@ Run the automated checks with `yarn test`. Each requirement below has a Playwrig
 - [x] 29. Inline code is set in the same font as code blocks, with ligatures off.
 - [x] 30. Box-drawing characters (`├── └──`) in code blocks come from the code font, not a fallback font.
 - [x] 31. The wordmark keeps today's Martian Mono file, unchanged braces included. The code font is never preloaded, and a page without code never downloads it.
+- [x] 34. Long lines in code blocks wrap to fit the block, so no block scrolls sideways at phone or desktop widths. Indentation is kept, strings with no spaces also wrap, and wrapping adds no line breaks to the text.
+- [x] 35. Inline code and quotes wrap inside the text column at phone and desktop widths, including long strings with no spaces, so they never make the page scroll sideways.
 
 ## Links
 
