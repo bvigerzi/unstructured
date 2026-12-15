@@ -149,7 +149,7 @@ All styles are in `src/styles/global.css`. No CSS frameworks, preprocessors, or 
 - **Layout:** max-width `42rem` for prose content
 - **Responsive type:** `clamp()` for fluid font sizes
 - **Transitions:** smooth color/background transitions for theme switching
-- **Code blocks:** Shiki `github-dark`, Martian Mono Code with ligatures, border-radius, `overflow-x: auto`. Inline code uses the same font with ligatures off
+- **Code blocks:** Shiki `github-dark`, Martian Mono Code with ligatures, border-radius. Long lines wrap to the block's width (`white-space: pre-wrap`, `overflow-wrap: anywhere`), so blocks never scroll sideways. Inline code uses the same font with ligatures off. Inline code and blockquotes also break long unspaced strings (`overflow-wrap: anywhere`)
 
 ### CSS Variables
 
