@@ -38,3 +38,15 @@ Run the automated checks with `yarn test`. Each requirement below has a Playwrig
 - [x] 25. The "unstructured" wordmark is the same size on the home page as on post, archived-post and about pages, at every width, both at the top of the page and once the header has shrunk on scroll.
 - [x] 26. Once the header has shrunk on scroll, the wordmark (and the folded "{un}" on post pages) is at least as tall as the archive cabinet at every width from 375px up.
 - [x] 27. Once the header has shrunk on a post page, the folded "{un}" unfolds only while the pointer is over "{un}" or over the space the full word unfolds into. Crossing the rest of the header bar on the way to the cabinet or theme toggle leaves it folded.
+
+## Code
+
+- [x] 28. Code blocks are set in Martian Mono v1.1, and coding ligatures such as `=>` and `!==` render as ligatures.
+- [x] 29. Inline code is set in the same font as code blocks, with ligatures off.
+- [x] 30. Box-drawing characters (`├── └──`) in code blocks come from the code font, not a fallback font.
+- [x] 31. The wordmark keeps today's Martian Mono file, unchanged braces included. The code font is never preloaded, and a page without code never downloads it.
+
+## Links
+
+- [x] 32. Links in the body of a post are underlined at rest, in the text colour, on current and archived posts and in both themes. Hovering or focusing thickens the underline.
+- [x] 33. The wordmark, navigation, post titles in the lists and link preview card titles are not underlined at rest.

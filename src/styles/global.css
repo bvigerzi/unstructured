@@ -9,7 +9,7 @@
 
 /* Custom properties */
 :root {
-  /* --font-title, --font-body and --font-mono are defined by <Font /> (astro.config.ts) */
+  /* --font-title, --font-body, --font-mono and --font-code are defined by <Font /> (astro.config.ts) */
   --color-bg: #fff;
   --color-text: #000;
   --color-muted: #666;
@@ -100,6 +100,17 @@ img {
   margin-bottom: 1.5em;
 }
 
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.prose a:hover,
+.prose a:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
 .prose h2 {
   font-size: 1.5rem;
   margin: 2em 0 0.75em;
@@ -124,6 +135,8 @@ img {
 }
 
 .prose code {
+  font-family: var(--font-code);
+  font-variant-ligatures: none;
   font-size: 0.9em;
   background: var(--color-border);
   padding: 0.15em 0.35em;
@@ -139,6 +152,7 @@ img {
 }
 
 .prose pre code {
+  font-variant-ligatures: normal;
   background: none;
   padding: 0;
 }
