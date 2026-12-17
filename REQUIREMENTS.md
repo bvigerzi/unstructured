@@ -20,6 +20,8 @@ Run the automated checks with `yarn test`. Each requirement below has a Playwrig
 - [x] 14. The textures never block clicks or hover on anything beneath them, and they come from static image files, not filters generated in the browser.
 - [x] 15. On archive paper, body and muted text meet WCAG AA contrast (4.5:1) in both themes.
 - [x] 16. If the content has no archived (non-draft) posts at build time, the archive is hidden: no cabinet on any page. `/archives` still builds, with its heading and an empty list, but nothing links to it.
+- [x] 36. Tapping the cabinet on a touch screen swings the drawer to its other state (open on the way to `/archives`, closed on the way back) without delaying navigation. If the next page arrives mid-swing, the swing continues there from the same point. If the drawer had already finished moving, by tap or by hover, it doesn't move again on arrival.
+- [x] 37. The cabinet remembers, per tab, whether its drawer was last open or closed. Arriving at a page that needs the other state plays the swing from the start, however you got there: typing the address, following the wordmark or another link, or going back or forward. Moving between pages with the same state, or opening a page in a new tab, plays nothing. The drawer never flashes its final state before swinging.
 
 ## Content schema
 

@@ -11,6 +11,50 @@ const accessibleLabel = view === 'archive' ? 'back to the present' : 'from the a
 const visibleLabel = `... ${accessibleLabel}`;
 ---
 
+<script is:inline>
+  (function () {
+    const drawerStateKey = 'cabinet-drawer-state';
+    const swingStartedKey = 'cabinet-swing-started';
+    const root = document.documentElement;
+    const [restingState, switchedState] = root.dataset.view === 'archive' ? ['open', 'closed'] : ['closed', 'open'];
+
+    const playSwing = (delay) => {
+      root.style.setProperty('--cabinet-swing-delay', `${delay}ms`);
+      root.toggleAttribute('data-cabinet-arriving', true);
+    };
+
+    const arrive = () => {
+      const previousState = sessionStorage.getItem(drawerStateKey);
+      const swingStarted = Number(sessionStorage.getItem(swingStartedKey));
+      sessionStorage.setItem(drawerStateKey, restingState);
+      sessionStorage.removeItem(swingStartedKey);
+      if (previousState === switchedState) playSwing(0);
+      else if (swingStarted) playSwing(swingStarted - Date.now());
+    };
+
+    document.addEventListener('click', (event) => {
+      const toggle = event.target.closest('.archive-toggle');
+      if (!toggle || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      root.removeAttribute('data-cabinet-arriving');
+      toggle.classList.add('is-switching');
+      sessionStorage.setItem(drawerStateKey, switchedState);
+      const [swing] = toggle.querySelector('.drawer-top').getAnimations();
+      if (swing) sessionStorage.setItem(swingStartedKey, String(Date.now() - (swing.currentTime ?? 0)));
+    });
+
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      const toggle = document.querySelector('.archive-toggle');
+      root.removeAttribute('data-cabinet-arriving');
+      toggle.classList.remove('is-switching');
+      for (const animation of toggle.getAnimations({ subtree: true })) animation.cancel();
+      arrive();
+    });
+
+    arrive();
+  })();
+</script>
+
 <a class="archive-toggle" href={destination} aria-label={accessibleLabel} data-mode={view}>
   <svg
     class="cabinet"
@@ -101,23 +145,69 @@ const visibleLabel = `... ${accessibleLabel}`;
   }
 
   .archive-toggle[data-mode='present'] .folder-tab,
-  .archive-toggle[data-mode='archive']:focus-visible .folder-tab {
+  .archive-toggle[data-mode='archive']:is(:focus-visible, .is-switching) .folder-tab {
     opacity: 0;
     transform: translateY(3px);
   }
 
   .archive-toggle[data-mode='archive'] .drawer-top,
-  .archive-toggle[data-mode='present']:focus-visible .drawer-top {
+  .archive-toggle[data-mode='present']:is(:focus-visible, .is-switching) .drawer-top {
     transform: scale(1.28) translateY(-1px);
   }
 
-  .archive-toggle[data-mode='archive']:focus-visible .drawer-top {
+  .archive-toggle[data-mode='archive']:is(:focus-visible, .is-switching) .drawer-top {
     transform: none;
   }
 
-  .archive-toggle[data-mode='present']:focus-visible .folder-tab {
+  .archive-toggle[data-mode='present']:is(:focus-visible, .is-switching) .folder-tab {
     opacity: 1;
     transform: none;
+  }
+
+  :global([data-cabinet-arriving]) .archive-toggle :is(.drawer-top, .folder-tab) {
+    animation: var(--cabinet-duration) var(--cabinet-easing) var(--cabinet-swing-delay);
+  }
+
+  :global([data-cabinet-arriving]) .archive-toggle[data-mode='archive'] .drawer-top {
+    animation-name: drawer-opening;
+  }
+
+  :global([data-cabinet-arriving]) .archive-toggle[data-mode='archive'] .folder-tab {
+    animation-name: folder-tab-rising;
+  }
+
+  :global([data-cabinet-arriving]) .archive-toggle[data-mode='present'] .drawer-top {
+    animation-name: drawer-closing;
+  }
+
+  :global([data-cabinet-arriving]) .archive-toggle[data-mode='present'] .folder-tab {
+    animation-name: folder-tab-sinking;
+  }
+
+  @keyframes drawer-opening {
+    from {
+      transform: none;
+    }
+  }
+
+  @keyframes folder-tab-rising {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+  }
+
+  @keyframes drawer-closing {
+    from {
+      transform: scale(1.28) translateY(-1px);
+    }
+  }
+
+  @keyframes folder-tab-sinking {
+    from {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .archive-toggle:focus-visible .archive-label-clip {
@@ -178,6 +268,10 @@ const visibleLabel = `... ${accessibleLabel}`;
     .archive-label-clip,
     .archive-label {
       transition-duration: 0s;
+    }
+
+    :global([data-cabinet-arriving]) .archive-toggle :is(.drawer-top, .folder-tab) {
+      animation-duration: 0s;
     }
   }
 </style>
