@@ -24,7 +24,7 @@
 │   ├── assets/
 │   │   └── fonts/               # Self-hosted variable woff2: Bodoni Moda, Martian Mono (wordmark), Martian Mono Code (code), each with its OFL licence (<name>-OFL.txt)
 │   ├── components/
-│   │   ├── ArchiveToggle.astro  # Filing-cabinet link, top-left: to /archives, or back to / inside the archive
+│   │   ├── ArchiveToggle.astro  # Filing-cabinet link, top-left: to /archives, or back to / inside the archive; inline script (kept above the markup so it runs before first paint) remembers the drawer state per tab in sessionStorage and swings it on arrival if it changed
 │   │   ├── Nav.astro            # Footer navigation
 │   │   ├── PaperTexture.astro   # Grain + crease layers for archive pages (static WebPs, pointer-events: none)
 │   │   ├── PostImage.astro      # Responsive renderer for Markdown images in posts
