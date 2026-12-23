@@ -10,7 +10,7 @@
 | Embeds      | astro-embed (link preview cards)  |
 | Language    | TypeScript 5.7 (strict mode)      |
 | Package Mgr | Yarn                             |
-| Node        | v22.22+ (CI and minimum)          |
+| Node        | v22.23.4+ (minimum; CI uses v26)  |
 
 ## Directory Structure
 
