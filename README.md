@@ -11,7 +11,7 @@ A blog about language, structure, and thought in the era of LLMs.
 
 ## Getting started
 
-**Prerequisites:** Node.js (v22.22+)
+**Prerequisites:** Node.js (v22.23.4+)
 
 ```bash
 # Install dependencies
